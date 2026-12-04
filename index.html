@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="CreaWater" />
+  <meta name="theme-color" content="#090d16" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%230f172a'/%3E%3Cpath d='M256 96c-64 96-128 164-128 232a128 128 0 0 0 256 0c0-68-64-136-128-232z' fill='%2338bdf8'/%3E%3Cpath d='M275 220l-45 80h40l-15 75 55-85h-40z' fill='%23fbbf24'/%3E%3C/svg%3E" />
+  <title>CreaWater — Woda & Kreatyna</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --card: rgba(23, 32, 53, 0.78);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --water: #38bdf8;
+      --water-dark: #0284c7;
+      --crea: #fbbf24;
+      --crea-dark: #d97706;
+      --success: #34d399;
+      --danger: #f87171;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top right, #13223f, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 90px);
+    }
+
+    .container { max-width: 460px; margin: 0 auto; }
+
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 18px;
+    }
+    header h1 { font-size: 22px; margin: 0; font-weight: 700; letter-spacing: -0.4px; }
+    header span { font-size: 13px; color: var(--muted); }
+    .icon-btn {
+      background: var(--card); border: 1px solid var(--card-border); color: var(--text);
+      width: 40px; height: 40px; border-radius: 12px; font-size: 18px; cursor: pointer;
+    }
+
+    .card {
+      background: var(--card);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--card-border);
+      border-radius: 22px;
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .card-title {
+      font-size: 13px; text-transform: uppercase; letter-spacing: 0.8px;
+      color: var(--muted); font-weight: 600; margin-bottom: 12px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+
+    /* Woda */
+    .water-hero { display: flex; align-items: center; gap: 18px; margin-bottom: 16px; }
+    .ring-wrap { position: relative; width: 104px; height: 104px; flex-shrink: 0; }
+    .ring-wrap svg { transform: rotate(-90deg); width: 104px; height: 104px; }
+    .ring-bg { fill: none; stroke: rgba(56, 189, 248, 0.15); stroke-width: 10; }
+    .ring-fg {
+      fill: none; stroke: var(--water); stroke-width: 10; stroke-linecap: round;
+      stroke-dasharray: 283; stroke-dashoffset: 283; transition: stroke-dashoffset 0.5s ease;
+    }
+    .ring-text {
+      position: absolute; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; font-weight: 700; font-size: 19px;
+    }
+    .ring-text small { font-size: 11px; color: var(--muted); font-weight: 500; }
+
+    .water-stats h2 { margin: 0 0 4px; font-size: 26px; font-weight: 800; }
+    .water-stats p { margin: 0; color: var(--muted); font-size: 13px; }
+
+    .btn-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .btn {
+      border: none; border-radius: 14px; padding: 12px 10px; font-weight: 600;
+      font-size: 14px; cursor: pointer; transition: transform 0.1s ease, opacity 0.2s;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn-water { background: rgba(56, 189, 248, 0.16); color: var(--water); border: 1px solid rgba(56, 189, 248, 0.3); }
+    .btn-water-solid { background: linear-gradient(135deg, var(--water), var(--water-dark)); color: #04121d; }
+
+    /* Kreatyna */
+    .crea-box {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .crea-info h3 { margin: 0 0 4px; font-size: 20px; }
+    .crea-info p { margin: 0; font-size: 13px; color: var(--muted); }
+    .btn-crea {
+      background: linear-gradient(135deg, var(--crea), var(--crea-dark));
+      color: #1c1002; padding: 14px 18px; border-radius: 16px; font-weight: 700; font-size: 15px;
+      border: none; cursor: pointer; min-width: 130px;
+    }
+    .btn-crea.done {
+      background: rgba(52, 211, 153, 0.18); color: var(--success);
+      border: 1px solid rgba(52, 211, 153, 0.4);
+    }
+
+    /* Metryki */
+    .metrics-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+    .metric-tile {
+      background: rgba(15, 23, 42, 0.6); border: 1px solid var(--card-border);
+      border-radius: 16px; padding: 12px 10px; text-align: center;
+    }
+    .metric-val { font-size: 19px; font-weight: 800; margin-bottom: 2px; }
+    .metric-lbl { font-size: 11px; color: var(--muted); }
+
+    /* Wykres 7 dni */
+    .chart { display: flex; align-items: flex-end; justify-content: space-between; height: 110px; gap: 8px; padding-top: 14px; }
+    .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end; }
+    .bar-track {
+      width: 100%; max-width: 26px; height: 74px; background: rgba(255,255,255,0.06);
+      border-radius: 8px; position: relative; overflow: hidden; display: flex; align-items: flex-end;
+    }
+    .bar-fill { width: 100%; background: var(--water); border-radius: 8px; transition: height 0.4s ease; }
+    .crea-dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,0.15); }
+    .crea-dot.active { background: var(--crea); box-shadow: 0 0 8px var(--crea); }
+    .day-lbl { font-size: 11px; color: var(--muted); }
+
+    /* Zakładki dolne */
+    .tab-bar {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: rgba(9, 13, 22, 0.9); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid var(--card-border);
+      display: flex; justify-content: space-around;
+      padding: 10px 16px calc(env(safe-area-inset-bottom) + 10px);
+    }
+    .tab {
+      background: none; border: none; color: var(--muted); font-size: 12px; font-weight: 600;
+      display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer;
+    }
+    .tab.active { color: var(--water); }
+    .tab span { font-size: 20px; }
+
+    /* Formularze ustawień */
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+    .field input, .field select {
+      width: 100%; padding: 12px; border-radius: 12px; border: 1px solid var(--card-border);
+      background: rgba(15, 23, 42, 0.9); color: var(--text); font-size: 16px;
+    }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .hidden { display: none; }
+    .hint { font-size: 12px; color: var(--muted); line-height: 1.45; margin-top: 8px; }
+    .undo-link { background: none; border: none; color: var(--muted); font-size: 12px; text-decoration: underline; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>CreaWater</h1>
+        <span id="todayDate">Dzisiaj</span>
+      </div>
+      <button class="icon-btn" onclick="switchTab('settings')" title="Ustawienia">⚙️</button>
+    </header>
+
+    <!-- EKRAN GŁÓWNY -->
+    <div id="view-home">
+      <!-- WODA -->
+      <div class="card">
+        <div class="card-title">
+          <span>💧 Nawodnienie</span>
+          <button class="undo-link" onclick="undoWater()">Cofnij ostatni wpis</button>
+        </div>
+        <div class="water-hero">
+          <div class="ring-wrap">
+            <svg viewBox="0 0 100 100">
+              <circle class="ring-bg" cx="50" cy="50" r="45" />
+              <circle class="ring-fg" id="waterRing" cx="50" cy="50" r="45" />
+            </svg>
+            <div class="ring-text">
+              <span id="waterPct">0%</span>
+              <small>celu</small>
+            </div>
+          </div>
+          <div class="water-stats">
+            <h2><span id="waterCurrent">0</span> <small style="font-size:15px;color:var(--muted)">/ <span id="waterGoalLbl">3000</span> ml</small></h2>
+            <p id="waterRemaining">Pozostało 3000 ml do celu</p>
+          </div>
+        </div>
+        <div class="btn-grid">
+          <button class="btn btn-water" onclick="addWater(250)">+250 ml</button>
+          <button class="btn btn-water" onclick="addWater(500)">+500 ml</button>
+          <button class="btn btn-water-solid" onclick="addCustomWater()">+ Inna</button>
+        </div>
+      </div>
+
+      <!-- KREATYNA -->
+      <div class="card">
+        <div class="card-title">
+          <span>⚡ Suplementacja kreatyną</span>
+          <span id="creaRatioLbl" style="color:var(--crea)">0.05 g/kg</span>
+        </div>
+        <div class="crea-box">
+          <div class="crea-info">
+            <h3 id="creaDoseLbl">5.0 g monohydratu</h3>
+            <p id="creaStatusTxt">Jeszcze nie przyjęto dzisiaj</p>
+          </div>
+          <button class="btn-crea" id="creaBtn" onclick="toggleCreatine()">Weź 5.0 g</button>
+        </div>
+      </div>
+
+      <!-- METRYKI SZYBKIE -->
+      <div class="metrics-grid">
+        <div class="metric-tile">
+          <div class="metric-val" style="color:var(--crea)" id="streakVal">0 dni</div>
+          <div class="metric-lbl">Seria kreatyny</div>
+        </div>
+        <div class="metric-tile">
+          <div class="metric-val" style="color:var(--success)" id="satVal">0%</div>
+          <div class="metric-lbl">Nasycenie mięśni</div>
+        </div>
+        <div class="metric-tile">
+          <div class="metric-val" style="color:var(--water)" id="avgWaterVal">0 L</div>
+          <div class="metric-lbl">Średnia (7 dni)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EKRAN PROGRESU -->
+    <div id="view-stats" class="hidden">
+      <div class="card">
+        <div class="card-title"><span>📊 Ostatnie 7 dni (Woda + Kreatyna)</span></div>
+        <div class="chart" id="weekChart"></div>
+        <p class="hint">Słupki pokazują poziom wypitej wody, a złota kropka pod dniem oznacza zaliczoną dawkę kreatyny.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>🧬 Analiza nasycenia i nawodnienia</span></div>
+        <div class="metrics-grid" style="grid-template-columns: 1fr 1fr;">
+          <div class="metric-tile">
+            <div class="metric-val" id="totalDaysVal">0</div>
+            <div class="metric-lbl">Dni z kreatyną (łącznie)</div>
+          </div>
+          <div class="metric-tile">
+            <div class="metric-val" id="hydrationDaysVal">0/7</div>
+            <div class="metric-lbl">Dni z celem wody (tydz.)</div>
+          </div>
+        </div>
+        <p class="hint" id="saturationExplainer">
+          Pełne nasycenie mięśni fosfokreatyną zajmuje ok. 21–28 dni regularnego przyjmowania dawki podtrzymującej (bez fazy ładowania).
+        </p>
+      </div>
+    </div>
+
+    <!-- EKRAN USTAWIEŃ I POWIADOMIEŃ -->
+    <div id="view-settings" class="hidden">
+      <div class="card">
+        <div class="card-title"><span>⚖️ Kalkulator wagi i dawek</span></div>
+        <div class="row-2">
+          <div class="field">
+            <label>Twoja waga (kg)</label>
+            <input type="number" id="weightInput" min="35" max="250" step="0.5" onchange="recalcFromWeight()" />
+          </div>
+          <div class="field">
+            <label>Tryb dnia</label>
+            <select id="activityInput" onchange="recalcFromWeight()">
+              <option value="0">Dzień nietreningowy</option>
+              <option value="500">Dzień treningowy (+500 ml)</option>
+              <option value="1000">Upał / ciężki trening (+1000 ml)</option>
+            </select>
+          </div>
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label>Cel wody (ml)</label>
+            <input type="number" id="waterGoalInput" step="50" />
+          </div>
+          <div class="field">
+            <label>Dawka kreatyny (g)</label>
+            <input type="number" id="creaGoalInput" step="0.5" />
+          </div>
+        </div>
+        <button class="btn btn-water-solid" style="width:100%" onclick="saveSettings()">Zapisz ustawienia</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>🔔 Powiadomienia o wodzie i kreatynie</span></div>
+        <div class="row-2">
+          <div class="field">
+            <label>Przypominaj o wodzie co:</label>
+            <select id="reminderInterval">
+              <option value="0">Wyłączone</option>
+              <option value="60">Co 1 godzinę</option>
+              <option value="90">Co 1.5 godziny</option>
+              <option value="120">Co 2 godziny</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Godzina kreatyny:</label>
+            <input type="time" id="creaTimeInput" value="09:00" />
+          </div>
+        </div>
+        <button class="btn btn-water" style="width:100%; margin-bottom:8px" onclick="enableWebNotifications()">
+          Włącz powiadomienia aplikacji (iOS 16.4+)
+        </button>
+        <button class="btn" style="width:100%; background:rgba(255,255,255,0.08); color:var(--text)" onclick="downloadCalendarReminders()">
+          📅 Pobierz cykliczne alarmy do Kalendarza iOS
+        </button>
+        <p class="hint" id="notifStatus">
+          Wskazówka iOS: Aby powiadomienia ze strony działały, najpierw dodaj aplikację do ekranu początkowego (Udostępnij → Do ekranu początkowego).
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- DOLNA NAWIGACJA -->
+  <nav class="tab-bar">
+    <button class="tab active" id="tab-home" onclick="switchTab('home')"><span>💧</span>Dzisiaj</button>
+    <button class="tab" id="tab-stats" onclick="switchTab('stats')"><span>📈</span>Progres</button>
+    <button class="tab" id="tab-settings" onclick="switchTab('settings')"><span>⚙️</span>Waga i cele</button>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = 'creawater_data_v1';
+
+    const defaultState = {
+      settings: {
+        weight: 80,
+        activityBonus: 500,
+        waterGoal: 3300, // 80 * 35 + 500
+        creaDose: 5.0,
+        reminderInterval: 120,
+        creaTime: '09:00'
+      },
+      days: {} // klucz: 'YYYY-MM-DD' -> { water: number, history: number[], crea: boolean }
+    };
+
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || defaultState;
+    let reminderTimer = null;
+
+    function getTodayKey(offsetDays = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() - offsetDays);
+      return d.toISOString().split('T')[0];
+    }
+
+    function ensureToday() {
+      const key = getTodayKey(0);
+      if (!state.days[key]) {
+        state.days[key] = { water: 0, history: [], crea: false };
+      }
+      return state.days[key];
+    }
+
+    function save() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      render();
+    }
+
+    function addWater(ml) {
+      const today = ensureToday();
+      today.water += ml;
+      today.history.push(ml);
+      save();
+    }
+
+    function addCustomWater() {
+      const val = prompt('Ile ml wody dodać?', '300');
+      const num = parseInt(val, 10);
+      if (!isNaN(num) && num > 0) addWater(num);
+    }
+
+    function undoWater() {
+      const today = ensureToday();
+      if (today.history.length > 0) {
+        const last = today.history.pop();
+        today.water = Math.max(0, today.water - last);
+        save();
+      }
+    }
+
+    function toggleCreatine() {
+      const today = ensureToday();
+      today.crea = !today.crea;
+      save();
+    }
+
+    function recalcFromWeight() {
+      const w = parseFloat(document.getElementById('weightInput').value) || 75;
+      const bonus = parseInt(document.getElementById('activityInput').value, 10) || 0;
+      const recWater = Math.round((w * 35 + bonus) / 50) * 50;
+      // Standardowo 0.05g - 0.06g na kg masy ciała (minimum 3g, zazwyczaj 4-7g)
+      const recCrea = Math.max(3, Math.round((w * 0.06) * 2) / 2);
+
+      document.getElementById('waterGoalInput').value = recWater;
+      document.getElementById('creaGoalInput').value = recCrea.toFixed(1);
+    }
+
+    function saveSettings() {
+      state.settings.weight = parseFloat(document.getElementById('weightInput').value) || 80;
+      state.settings.activityBonus = parseInt(document.getElementById('activityInput').value, 10) || 0;
+      state.settings.waterGoal = parseInt(document.getElementById('waterGoalInput').value, 10) || 3000;
+      state.settings.creaDose = parseFloat(document.getElementById('creaGoalInput').value) || 5.0;
+      state.settings.reminderInterval = parseInt(document.getElementById('reminderInterval').value, 10) || 0;
+      state.settings.creaTime = document.getElementById('creaTimeInput').value || '09:00';
+      save();
+      setupInAppReminder();
+      switchTab('home');
+    }
+
+    function calculateMetrics() {
+      // Seria (streak)
+      let streak = 0;
+      for (let i = 0; i < 365; i++) {
+        const key = getTodayKey(i);
+        if (state.days[key]?.crea) {
+          streak++;
+        } else if (i === 0) {
+          continue; // dzisiaj jeszcze może wziąć
+        } else {
+          break;
+        }
+      }
+
+      // Nasycenie mięśni (model 28-dniowy: +3.8% za dzień z kreatyną, -2.5% za dzień przerwy)
+      let saturation = 0;
+      for (let i = 45; i >= 0; i--) {
+        const key = getTodayKey(i);
+        if (state.days[key]?.crea) {
+          saturation = Math.min(100, saturation + 3.8);
+        } else if (i !== 0) {
+          saturation = Math.max(0, saturation - 2.5);
+        }
+      }
+
+      // Średnia wody z 7 dni
+      let sumWater = 0;
+      let goalDays = 0;
+      for (let i = 0; i < 7; i++) {
+        const w = state.days[getTodayKey(i)]?.water || 0;
+        sumWater += w;
+        if (w >= state.settings.waterGoal) goalDays++;
+      }
+
+      const totalCreaDays = Object.values(state.days).filter(d => d.crea).length;
+
+      return {
+        streak,
+        saturation: Math.round(saturation),
+        avgWaterL: (sumWater / 7 / 1000).toFixed(1),
+        goalDays,
+        totalCreaDays
+      };
+    }
+
+    function render() {
+      const today = ensureToday();
+      const goal = state.settings.waterGoal;
+      const pct = Math.min(100, Math.round((today.water / goal) * 100));
+
+      // Data
+      const opts = { weekday: 'long', day: 'numeric', month: 'long' };
+      document.getElementById('todayDate').textContent = new Date().toLocaleDateString('pl-PL', opts);
+
+      // Pierścień wody
+      const offset = 283 - (283 * pct) / 100;
+      document.getElementById('waterRing').style.strokeDashoffset = offset;
+      document.getElementById('waterPct').textContent = pct + '%';
+      document.getElementById('waterCurrent').textContent = today.water;
+      document.getElementById('waterGoalLbl').textContent = goal;
+
+      const rem = Math.max(0, goal - today.water);
+      document.getElementById('waterRemaining').textContent =
+        rem === 0 ? 'Cel nawodnienia na dziś osiągnięty!' : `Pozostało ${rem} ml do celu`;
+
+      // Kreatyna
+      const dose = state.settings.creaDose.toFixed(1);
+      const ratio = (state.settings.creaDose / state.settings.weight).toFixed(2);
+      document.getElementById('creaDoseLbl').textContent = `${dose} g monohydratu`;
+      document.getElementById('creaRatioLbl').textContent = `${ratio} g/kg (${state.settings.weight} kg)`;
+
+      const creaBtn = document.getElementById('creaBtn');
+      const creaStatus = document.getElementById('creaStatusTxt');
+      if (today.crea) {
+        creaBtn.textContent = '✓ Zaliczono';
+        creaBtn.classList.add('done');
+        creaStatus.textContent = 'Dzienna dawka przyjęta';
+      } else {
+        creaBtn.textContent = `Weź ${dose} g`;
+        creaBtn.classList.remove('done');
+        creaStatus.textContent = 'Jeszcze nie przyjęto dzisiaj';
+      }
+
+      // Metryki
+      const m = calculateMetrics();
+      document.getElementById('streakVal').textContent = `${m.streak} dni`;
+      document.getElementById('satVal').textContent = `${m.saturation}%`;
+      document.getElementById('avgWaterVal').textContent = `${m.avgWaterL} L`;
+      document.getElementById('totalDaysVal').textContent = m.totalCreaDays;
+      document.getElementById('hydrationDaysVal').textContent = `${m.goalDays}/7`;
+
+      // Wykres 7 dni
+      const chart = document.getElementById('weekChart');
+      chart.innerHTML = '';
+      const dayNames = ['Nd', 'Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'Sb'];
+      for (let i = 6; i >= 0; i--) {
+        const key = getTodayKey(i);
+        const dObj = new Date();
+        dObj.setDate(dObj.getDate() - i);
+        const entry = state.days[key] || { water: 0, crea: false };
+        const hPct = Math.min(100, Math.round((entry.water / goal) * 100));
+
+        chart.innerHTML += `
+          <div class="bar-col">
+            <div class="bar-track">
+              <div class="bar-fill" style="height:${hPct}%"></div>
+            </div>
+            <div class="crea-dot ${entry.crea ? 'active' : ''}"></div>
+            <div class="day-lbl">${dayNames[dObj.getDay()]}</div>
+          </div>
+        `;
+      }
+
+      // Wypełnienie formularza ustawień
+      document.getElementById('weightInput').value = state.settings.weight;
+      document.getElementById('activityInput').value = state.settings.activityBonus;
+      document.getElementById('waterGoalInput').value = state.settings.waterGoal;
+      document.getElementById('creaGoalInput').value = state.settings.creaDose;
+      document.getElementById('reminderInterval').value = state.settings.reminderInterval;
+      document.getElementById('creaTimeInput').value = state.settings.creaTime;
+    }
+
+    function switchTab(tab) {
+      ['home', 'stats', 'settings'].forEach(t => {
+        document.getElementById('view-' + t).classList.toggle('hidden', t !== tab);
+        document.getElementById('tab-' + t).classList.toggle('active', t === tab);
+      });
+    }
+
+    // Powiadomienia Web Push / Local
+    async function enableWebNotifications() {
+      const statusEl = document.getElementById('notifStatus');
+      if (!('Notification' in window)) {
+        statusEl.textContent = 'Twoja przeglądarka nie obsługuje powiadomień Web. Dodaj stronę do ekranu początkowego w Safari (iOS 16.4+) lub użyj przycisku Kalendarza poniżej.';
+        return;
+      }
+      const perm = await Notification.requestPermission();
+      if (perm === 'granted') {
+        statusEl.textContent = '✅ Powiadomienia włączone! Aplikacja będzie przypominać o wodzie podczas aktywnej sesji.';
+        new Notification('CreaWater', { body: 'Powiadomienia o wodzie i kreatynie zostały aktywowane!' });
+        setupInAppReminder();
+      } else {
+        statusEl.textContent = '❌ Brak zgody na powiadomienia. Sprawdź Ustawienia iOS → Powiadomienia → CreaWater.';
+      }
+    }
+
+    function setupInAppReminder() {
+      if (reminderTimer) clearInterval(reminderTimer);
+      const mins = state.settings.reminderInterval;
+      if (mins > 0 && 'Notification' in window && Notification.permission === 'granted') {
+        reminderTimer = setInterval(() => {
+          const today = ensureToday();
+          if (today.water < state.settings.waterGoal) {
+            new Notification('Czas na wodę 💧', {
+              body: `Wypito ${today.water} / ${state.settings.waterGoal} ml. Wypij szklankę wody!`
+            });
+          }
+        }, mins * 60 * 1000);
+      }
+    }
+
+    // Generator niezawodnego przypomnienia iOS (.ics)
+    function downloadCalendarReminders() {
+      const [hh, mm] = (state.settings.creaTime || '09:00').split(':');
+      const ics = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//CreaWater//PL',
+        'BEGIN:VEVENT',
+        `SUMMARY:⚡ Kreatyna (${state.settings.creaDose}g) + Szklanka wody`,
+        'DESCRIPTION:Codzienna dawka kreatyny i nawodnienie w aplikacji CreaWater.',
+        `DTSTART:20260101T${hh}${mm}00`,
+        'RRULE:FREQ=DAILY',
+        'BEGIN:VALARM',
+        'TRIGGER:-PT0M',
+        'ACTION:DISPLAY',
+        'DESCRIPTION:Czas na kreatynę i wodę!',
+        'END:VALARM',
+        'END:VEVENT',
+        'END:VCALENDAR'
+      ].join('\r\n');
+
+      const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'creawater-przypomnienie.ics';
+      a.click();
+    }
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    render();
+    setupInAppReminder();
+  </script>
+</body>
+</html>
