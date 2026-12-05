@@ -116,18 +116,20 @@
     .metric-val { font-size: 19px; font-weight: 800; margin-bottom: 2px; }
     .metric-lbl { font-size: 11px; color: var(--muted); }
 
-    /* Wykres 7 dni */
-    .chart { display: flex; align-items: flex-end; justify-content: space-between; height: 110px; gap: 8px; padding-top: 14px; }
-    .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end; }
+  /* Wykres 7 dni z procentami i nadwyżką */
+    .chart { display: flex; align-items: flex-end; justify-content: space-between; height: 136px; gap: 6px; padding-top: 18px; }
+    .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px; height: 100%; justify-content: flex-end; }
+    .bar-pct { font-size: 10px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+    .bar-pct.surplus { color: var(--success); }
     .bar-track {
-      width: 100%; max-width: 26px; height: 74px; background: rgba(255,255,255,0.06);
+      width: 100%; max-width: 28px; height: 74px; background: rgba(255,255,255,0.06);
       border-radius: 8px; position: relative; overflow: hidden; display: flex; align-items: flex-end;
     }
-    .bar-fill { width: 100%; background: var(--water); border-radius: 8px; transition: height 0.4s ease; }
+    .bar-fill { width: 100%; background: var(--water); border-radius: 8px; transition: height 0.4s ease, background 0.3s ease; }
+    .bar-fill.surplus { background: linear-gradient(180deg, #34d399, #059669); }
     .crea-dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,0.15); }
     .crea-dot.active { background: var(--crea); box-shadow: 0 0 8px var(--crea); }
     .day-lbl { font-size: 11px; color: var(--muted); }
-
     /* Zakładki dolne */
     .tab-bar {
       position: fixed; bottom: 0; left: 0; right: 0;
@@ -502,7 +504,7 @@
       document.getElementById('totalDaysVal').textContent = m.totalCreaDays;
       document.getElementById('hydrationDaysVal').textContent = `${m.goalDays}/7`;
 
-      // Wykres 7 dni
+      // Wykres 7 dni z procentami i nadwyżką
       const chart = document.getElementById('weekChart');
       chart.innerHTML = '';
       const dayNames = ['Nd', 'Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'Sb'];
@@ -511,12 +513,17 @@
         const dObj = new Date();
         dObj.setDate(dObj.getDate() - i);
         const entry = state.days[key] || { water: 0, crea: false };
-        const hPct = Math.min(100, Math.round((entry.water / goal) * 100));
+        const rawPct = goal > 0 ? Math.round((entry.water / goal) * 100) : 0;
+        const barHeightPct = Math.min(100, rawPct);
+        const isSurplus = entry.water > goal;
+        const surplusPct = rawPct - 100;
+        const surplusMl = entry.water - goal;
 
         chart.innerHTML += `
-          <div class="bar-col">
+          <div class="bar-col" title="${entry.water} / ${goal} ml${isSurplus ? ' (nadwyżka +' + surplusMl + ' ml)' : ''}">
+            <div class="bar-pct ${isSurplus ? 'surplus' : ''}">${isSurplus ? `${rawPct}% (+${surplusPct}%)` : `${rawPct}%`}</div>
             <div class="bar-track">
-              <div class="bar-fill" style="height:${hPct}%"></div>
+              <div class="bar-fill ${isSurplus ? 'surplus' : ''}" style="height:${barHeightPct}%"></div>
             </div>
             <div class="crea-dot ${entry.crea ? 'active' : ''}"></div>
             <div class="day-lbl">${dayNames[dObj.getDay()]}</div>
